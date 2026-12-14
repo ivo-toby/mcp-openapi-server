@@ -6,8 +6,8 @@ import * as fs from "fs"
 import * as path from "path"
 import yaml from "js-yaml"
 import axios from "axios"
-import type { PromptDefinition } from "./prompt-types"
-import type { ResourceDefinition } from "./resource-types"
+import type { PromptDefinition } from "./prompt-types.js"
+import type { ResourceDefinition } from "./resource-types.js"
 
 /**
  * Load content from a file path, URL, or inline string

@@ -12,15 +12,15 @@ import {
   ReadResourceRequestSchema,
   Tool,
 } from "@modelcontextprotocol/sdk/types.js"
-import { OpenAPIMCPServerConfig } from "./config"
-import { ToolsManager } from "./tools-manager"
-import { ApiClient, type ApiClientOptions } from "./api-client"
+import { OpenAPIMCPServerConfig } from "./config.js"
+import { ToolsManager } from "./tools-manager.js"
+import { ApiClient, type ApiClientOptions } from "./api-client.js"
 import { StaticAuthProvider } from "./auth-provider.js"
-import { PromptsManager } from "./prompts-manager"
-import { ResourcesManager } from "./resources-manager"
-import { Logger } from "./utils/logger"
-import { ExtraToolDefinition } from "./types/extra-tools"
-import { BinaryResponse } from "./utils/media-types"
+import { PromptsManager } from "./prompts-manager.js"
+import { ResourcesManager } from "./resources-manager.js"
+import { Logger } from "./utils/logger.js"
+import { ExtraToolDefinition } from "./types/extra-tools.js"
+import { BinaryResponse } from "./utils/media-types.js"
 
 /**
  * Convert an API call result into MCP tool result content.

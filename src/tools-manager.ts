@@ -1,11 +1,11 @@
 import { Tool } from "@modelcontextprotocol/sdk/types.js"
 import type { Agent as HttpsAgent } from "node:https"
-import { OpenAPISpecLoader, ExtendedTool } from "./openapi-loader"
+import { OpenAPISpecLoader, ExtendedTool } from "./openapi-loader.js"
 import { AuthProvider, StaticAuthProvider } from "./auth-provider.js"
-import { OpenAPIMCPServerConfig } from "./config"
+import { OpenAPIMCPServerConfig } from "./config.js"
 import { OpenAPIV3 } from "openapi-types"
 import { parseToolId as parseToolIdUtil } from "./utils/tool-id.js"
-import { Logger } from "./utils/logger"
+import { Logger } from "./utils/logger.js"
 
 /**
  * Manages the tools available in the MCP server
