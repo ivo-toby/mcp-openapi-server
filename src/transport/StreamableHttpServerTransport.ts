@@ -7,7 +7,7 @@ import {
 } from "@modelcontextprotocol/sdk/types.js"
 import * as http from "http"
 import { randomUUID } from "crypto"
-import { Logger } from "../utils/logger"
+import { Logger } from "../utils/logger.js"
 
 /**
  * Session data for a connected client

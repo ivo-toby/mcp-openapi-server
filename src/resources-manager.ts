@@ -8,7 +8,7 @@ import type {
     TextResourceContents,
     BlobResourceContents,
 } from "@modelcontextprotocol/sdk/types.js"
-import type { ResourceDefinition } from "./resource-types"
+import type { ResourceDefinition } from "./resource-types.js"
 
 export interface ResourcesManagerConfig {
     resources?: ResourceDefinition[]

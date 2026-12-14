@@ -1,6 +1,17 @@
 import { describe, it, expect } from "vitest"
-import { readFileSync, existsSync, statSync } from "fs"
-import { join } from "path"
+import {
+  readFileSync,
+  existsSync,
+  statSync,
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "fs"
+import { spawnSync } from "child_process"
+import { tmpdir } from "os"
+import { dirname, join } from "path"
 
 describe("Package Structure (Issue #49)", () => {
   const packageJsonPath = join(process.cwd(), "package.json")
@@ -61,6 +72,48 @@ describe("Package Structure (Issue #49)", () => {
     it("should advertise TypeScript declarations for library consumers", () => {
       expect(packageJson.types).toBe("./dist/index.d.ts")
     })
+
+    it.each(["Node16", "NodeNext"])(
+      "should resolve the built types in an ESM %s consumer",
+      (moduleResolution) => {
+        const consumerDir = mkdtempSync(join(tmpdir(), "openapi-mcp-types-"))
+        try {
+          const packagePath = join(consumerDir, "node_modules", packageJson.name)
+          mkdirSync(dirname(packagePath), { recursive: true })
+          symlinkSync(process.cwd(), packagePath, "junction")
+          writeFileSync(
+            join(consumerDir, "consumer.mts"),
+            `export { OpenAPIServer, ApiClient } from "${packageJson.name}"
+export type { AuthProvider, OpenAPIMCPServerConfig } from "${packageJson.name}"
+`,
+          )
+
+          const result = spawnSync(
+            process.execPath,
+            [
+              join(process.cwd(), "node_modules", "typescript", "bin", "tsc"),
+              "--noEmit",
+              "--strict",
+              "--typeRoots",
+              join(process.cwd(), "node_modules", "@types"),
+              "--types",
+              "node",
+              "--module",
+              moduleResolution,
+              "--moduleResolution",
+              moduleResolution,
+              "consumer.mts",
+            ],
+            { cwd: consumerDir, encoding: "utf-8", timeout: 15_000 },
+          )
+          expect(result.error).toBeUndefined()
+          expect(result.status, result.stdout + result.stderr).toBe(0)
+        } finally {
+          rmSync(consumerDir, { recursive: true, force: true })
+        }
+      },
+      20_000,
+    )
 
     it("should have all required fields for npm publishing", () => {
       expect(packageJson.name).toBeDefined()

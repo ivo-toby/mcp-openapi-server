@@ -2,11 +2,11 @@
 
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { Transport } from "@modelcontextprotocol/sdk/shared/transport.js"
-import { OpenAPIServer } from "./server"
-import { loadConfig } from "./config"
-import { StreamableHttpServerTransport } from "./transport/StreamableHttpServerTransport"
-import { loadPrompts, loadResources } from "./content-loader"
-import { Logger } from "./utils/logger"
+import { OpenAPIServer } from "./server.js"
+import { loadConfig } from "./config.js"
+import { StreamableHttpServerTransport } from "./transport/StreamableHttpServerTransport.js"
+import { loadPrompts, loadResources } from "./content-loader.js"
+import { Logger } from "./utils/logger.js"
 
 /**
  * Main entry point for CLI usage
@@ -69,20 +69,20 @@ async function main(): Promise<void> {
 }
 
 // Re-export important classes for library usage
-export * from "./server"
-export * from "./api-client"
-export * from "./config"
-export * from "./tools-manager"
-export * from "./openapi-loader"
-export * from "./auth-provider"
-export * from "./transport/StreamableHttpServerTransport"
-export * from "./prompts-manager"
-export * from "./resources-manager"
-export * from "./prompt-types"
-export * from "./resource-types"
-export * from "./types/extra-tools"
-export * from "./utils/logger"
-export { BinaryResponse } from "./utils/media-types"
+export * from "./server.js"
+export * from "./api-client.js"
+export * from "./config.js"
+export * from "./tools-manager.js"
+export * from "./openapi-loader.js"
+export * from "./auth-provider.js"
+export * from "./transport/StreamableHttpServerTransport.js"
+export * from "./prompts-manager.js"
+export * from "./resources-manager.js"
+export * from "./prompt-types.js"
+export * from "./resource-types.js"
+export * from "./types/extra-tools.js"
+export * from "./utils/logger.js"
+export { BinaryResponse } from "./utils/media-types.js"
 
 // Export the main function for programmatic usage
 export { main }

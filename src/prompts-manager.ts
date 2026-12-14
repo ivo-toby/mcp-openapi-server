@@ -3,7 +3,7 @@
  */
 
 import type { Prompt, PromptArgument, GetPromptResult, PromptMessage } from "@modelcontextprotocol/sdk/types.js"
-import type { PromptDefinition } from "./prompt-types"
+import type { PromptDefinition } from "./prompt-types.js"
 
 export interface PromptsManagerConfig {
     prompts?: PromptDefinition[]
