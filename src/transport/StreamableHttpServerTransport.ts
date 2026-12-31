@@ -2,6 +2,7 @@ import { Transport } from "@modelcontextprotocol/sdk/shared/transport.js"
 import {
   JSONRPCMessage,
   isInitializeRequest,
+  isJSONRPCError,
   isJSONRPCRequest,
   isJSONRPCResponse,
 } from "@modelcontextprotocol/sdk/types.js"
@@ -167,7 +168,11 @@ export class StreamableHttpServerTransport implements Transport {
     let targetSessionId: string | undefined
     let messageIdForThisResponse: string | number | null = null
 
-    if (isJSONRPCResponse(message) && message.id !== null) {
+    if (
+      (isJSONRPCResponse(message) || isJSONRPCError(message)) &&
+      message.id !== null &&
+      message.id !== undefined
+    ) {
       messageIdForThisResponse = message.id
       targetSessionId = this.requestSessionMap.get(messageIdForThisResponse)
       this.logger.error(
@@ -440,8 +445,15 @@ export class StreamableHttpServerTransport implements Transport {
         // Handle initialization request (synchronous response on POST)
         if (isInitializeRequest(message)) {
           this.handleInitializeRequest(message, req, res)
-        } else if (isJSONRPCRequest(message) && message.method === "tools/list") {
-          // Synchronous response for tools/list similar to initialize
+        } else if (
+          isJSONRPCRequest(message) &&
+          (message.method === "tools/list" ||
+            message.method === "ping" ||
+            (typeof req.headers["mcp-session-id"] === "string" &&
+              this.sessions.has(req.headers["mcp-session-id"]) &&
+              (this.sessions.get(req.headers["mcp-session-id"])?.activeResponses.size ?? 0) === 0))
+        ) {
+          // Synchronous JSON response for ping, tools/list, and stateless/non-SSE POST requests
           const sessionId = req.headers["mcp-session-id"] as string
 
           if (!sessionId || !this.sessions.has(sessionId)) {
@@ -472,7 +484,10 @@ export class StreamableHttpServerTransport implements Transport {
 
           // Prepare response handler that will send the actual tools/list response on this POST
           const responseHandler = (responseMessage: JSONRPCMessage): void => {
-            if (isJSONRPCResponse(responseMessage) && responseMessage.id === message.id) {
+            if (
+              (isJSONRPCResponse(responseMessage) || isJSONRPCError(responseMessage)) &&
+              responseMessage.id === message.id
+            ) {
               res.setHeader("Content-Type", "application/json")
               res.writeHead(200)
               res.end(JSON.stringify(responseMessage))
@@ -608,7 +623,7 @@ export class StreamableHttpServerTransport implements Transport {
     const responseHandler = (responseMessage: JSONRPCMessage): void => {
       // Initialize responses should always be JSON-RPC responses with a result
       if (
-        isJSONRPCResponse(responseMessage) &&
+        (isJSONRPCResponse(responseMessage) || isJSONRPCError(responseMessage)) &&
         "id" in message &&
         responseMessage.id === message.id
       ) {

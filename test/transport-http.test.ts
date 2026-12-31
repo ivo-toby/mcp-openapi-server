@@ -1043,6 +1043,69 @@ describe("StreamableHttpServerTransport", () => {
     )
   })
 
+  it("should handle ping requests synchronously with application/json even when SSE stream is active (Issue #116)", async () => {
+    transport.onmessage = vi.fn((message) => {
+      if ("method" in message && message.method === "ping" && "id" in message) {
+        transport.send({
+          jsonrpc: "2.0",
+          id: message.id,
+          result: {},
+        })
+      }
+    })
+
+    const sessionId = "ping-session-116"
+    const transportAny = transport as any
+    const mockSseRes = { write: vi.fn() }
+    transportAny.sessions.set(sessionId, {
+      messageHandler: transport.onmessage,
+      activeResponses: new Set([mockSseRes]),
+      initialized: true,
+      pendingRequests: new Set(),
+    })
+
+    const reqHandlers: Record<string, Array<(...args: any[]) => void>> = {
+      data: [],
+      end: [],
+      error: [],
+    }
+    const req = {
+      url: "/mcp",
+      method: "POST",
+      headers: {
+        "mcp-session-id": sessionId,
+        "content-type": "application/json",
+      },
+      on: vi.fn((event, handler) => {
+        if (reqHandlers[event]) reqHandlers[event].push(handler)
+        return req
+      }),
+      destroy: vi.fn(),
+    }
+    const res = {
+      writeHead: vi.fn(),
+      end: vi.fn(),
+      write: vi.fn(),
+      setHeader: vi.fn(),
+    }
+
+    transportAny.handlePostRequest(req, res)
+    const payload = JSON.stringify({ jsonrpc: "2.0", id: 42, method: "ping" })
+    reqHandlers.data.forEach((h) => h(Buffer.from(payload)))
+    reqHandlers.end.forEach((h) => h())
+
+    await new Promise((resolve) => setTimeout(resolve, 10))
+
+    expect(res.setHeader).toHaveBeenCalledWith("Content-Type", "application/json")
+    expect(res.writeHead).toHaveBeenCalledWith(200)
+    expect(JSON.parse(res.end.mock.calls[0][0])).toEqual({
+      jsonrpc: "2.0",
+      id: 42,
+      result: {},
+    })
+    expect(mockSseRes.write).not.toHaveBeenCalled()
+  })
+
   describe("Health Check Endpoint (Issue #48)", () => {
     it("should respond to GET /health with status 200 and health info", () => {
       const transportAny = transport as any

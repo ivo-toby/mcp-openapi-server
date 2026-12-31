@@ -29,3 +29,27 @@ jobs:
 
       - name: Run tests
         run: npm test
+
+      - name: Build bundle
+        run: npm run build
+
+      - name: Start Streamable HTTP server for wire conformance
+        run: |
+          cat <<'EOF' > /tmp/conformance-openapi.json
+          {"openapi":"3.0.0","info":{"title":"Conformance","version":"1.0.0"},"paths":{"/health":{"get":{"operationId":"getHealth","responses":{"200":{"description":"ok"}}}}}}
+          EOF
+          node bin/mcp-server.js --transport http --host 127.0.0.1 --port 3456 --path /mcp --api-base-url http://127.0.0.1:3456 --openapi-spec /tmp/conformance-openapi.json &
+          echo "MCP_PID=$!" >> "$GITHUB_ENV"
+          for i in $(seq 1 20); do
+            curl -sf http://127.0.0.1:3456/health >/dev/null && break
+            sleep 0.5
+          done
+
+      - name: Run MCP Streamable HTTP wire conformance
+        uses: vovanmix-oss/vitest-mcp-conformance@v0.1.1
+        with:
+          url: "http://127.0.0.1:3456/mcp"
+
+      - name: Stop Streamable HTTP server
+        if: always()
+        run: kill "$MCP_PID" 2>/dev/null || true

@@ -313,7 +313,7 @@ export class OpenAPIServer {
             .map((t) => t.name)
             .join(", ")}`,
         )
-        throw new Error(`Tool not found: ${idOrName}`)
+        throw Object.assign(new Error(`Tool not found: ${idOrName}`), { code: -32602 })
       }
 
       const { toolId, tool } = toolInfo
