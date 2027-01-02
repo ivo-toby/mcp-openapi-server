@@ -1043,6 +1043,23 @@ describe("StreamableHttpServerTransport", () => {
     )
   })
 
+  it.each([
+    ["POST", "http://evil.example", 403],
+    ["OPTIONS", "http://evil.example", 403],
+    ["GET", "http://evil.example", 403],
+    ["POST", "null", 400],
+  ])("should stop after rejecting %s with Origin %s", (method, origin, status) => {
+    const req = createMockRequest(method, { origin })
+    const res = createMockResponse()
+
+    ;(transport as any).handleRequest(req, res)
+
+    expect(res.writeHead).toHaveBeenCalledTimes(1)
+    expect(res.writeHead).toHaveBeenCalledWith(status)
+    expect(res.end).toHaveBeenCalledTimes(1)
+    expect(req.on).not.toHaveBeenCalled()
+  })
+
   describe("Health Check Endpoint (Issue #48)", () => {
     it("should respond to GET /health with status 200 and health info", () => {
       const transportAny = transport as any

@@ -309,7 +309,7 @@ export class StreamableHttpServerTransport implements Transport {
     }
 
     // Validate origin header to prevent DNS rebinding attacks
-    this.validateOrigin(req, res)
+    if (!this.validateOrigin(req, res)) return
 
     switch (req.method) {
       case "POST":
